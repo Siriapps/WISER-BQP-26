@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 checkpoints/
 *.egg-info/
+node_modules/
+package-lock.json
+slides/*.pdf
