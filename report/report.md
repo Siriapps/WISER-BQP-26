@@ -209,6 +209,22 @@ Two predictions follow immediately, and they point in opposite directions:
 P1 is tested directly in Section 5. P2 explains the heat-equation results in Section 4 and
 the depth/encoding ablations in Section 6.
 
+### 2.3.1 A caveat that changes how P1 must be tested
+
+Equation (2.1) constrains the *circuit's* output. It does **not** constrain a hybrid model
+whose circuit is followed by a nonlinear head. If the classical head computes products of
+components at frequencies $\omega_1,\omega_2\in\Omega$, those products carry frequencies
+$\omega_1\pm\omega_2$. Since our supports contain $\omega=1$, the additive semigroup they
+generate is *all* integers: an MLP head can in principle reach any frequency, and the sharp
+cliff predicted by P1 would be smeared or absent.
+
+This is not a detail — it means the obvious experiment tests the wrong thing. We therefore
+introduce a strict placement, ``q_linear``, in which the read-out is a *linear* combination
+of the measured observables. The composite model is then exactly a trigonometric polynomial
+supported on $\Omega$, and P1 becomes falsifiable as stated. Section 5 reports both: the
+strict model, which tests the theory, and the MLP-head model, which quantifies how much
+expressive ground the classical head recovers.
+
 ### 2.4 The NTK view: why spectral bias moves
 
 In the lazy regime the PINN's error along the $i$-th eigendirection of the tangent kernel

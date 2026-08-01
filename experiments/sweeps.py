@@ -152,14 +152,50 @@ def frequency_matching_configs(seeds=(0, 1)) -> list[dict]:
     return out
 
 
+def frequency_matching_strict_configs(seeds=(0, 1)) -> list[dict]:
+    """The *clean* test of the frequency-support prediction, with a linear read-out.
+
+    ``q_first`` puts a tanh MLP after the circuit, and that head is not innocent:
+    products of components at frequencies in Omega generate sums and differences,
+    so the composite model can express frequencies the circuit alone cannot.  Using
+    it to test a claim about Omega would let the classical head escape the very
+    restriction under test.
+
+    With ``q_linear`` the read-out is a linear combination of the measured
+    observables, so the composite is exactly a trigonometric polynomial supported
+    on Omega and the prediction becomes sharp: accuracy must collapse for k >
+    Omega_max, and only there.
+    """
+    circuits = {
+        "omega4": {"n_qubits": 4, "n_layers": 2, "encoding": "reupload"},
+        "omega8": {"n_qubits": 4, "n_layers": 4, "encoding": "reupload"},
+        "omega28": {"n_qubits": 6, "n_layers": 4, "encoding": "exp"},
+    }
+    out = []
+    for k in (2, 5, 9):
+        for cname, overrides in circuits.items():
+            circuit = deepcopy(DEFAULT_CIRCUIT)
+            circuit.update(overrides)
+            model = {"kind": "qapinn", "circuit": circuit, "placement": "q_linear"}
+            out += _cfg(f"freqstrict__k{k}__{cname}", "heat1d", model, seeds,
+                        scale=0.5, pde_params={"modes": [k], "amps": [1.0]},
+                        group="frequency_matching_strict")
+    return out
+
+
 def all_configs() -> list[dict]:
-    return headline_configs() + ablation_configs() + frequency_matching_configs()
+    # Frequency matching first: it is the study's decisive, falsifiable test, so it
+    # should land early rather than after several hours of ablations. Headline
+    # comparisons next, then the one-factor sweeps.
+    return (frequency_matching_strict_configs() + frequency_matching_configs()
+            + headline_configs() + ablation_configs())
 
 
 SUITES = {
     "headline": headline_configs,
     "ablation": ablation_configs,
     "freqmatch": frequency_matching_configs,
+    "freqstrict": frequency_matching_strict_configs,
     "all": all_configs,
     "smoke": lambda: [
         c for c in headline_configs(seeds=(0,))

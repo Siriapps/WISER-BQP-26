@@ -23,8 +23,15 @@ Where the circuit sits changes what its fixed frequency support acts *on*:
 
 ``q_first``
     ``x -> VQC -> MLP``.  The circuit sees raw (rescaled) coordinates, so its
-    support Omega is a statement about the solution's own spectrum.  This is the
-    configuration the theory in the report is written for.
+    support Omega is a statement about the solution's own spectrum.
+``q_linear``
+    ``x -> VQC -> Linear``.  The *strict* form: a linear read-out of the measured
+    observables keeps the composite model exactly a trigonometric polynomial
+    supported on Omega.  A nonlinear head does not -- products of components at
+    frequencies in Omega generate sums and differences, so an MLP head can reach
+    frequencies the circuit alone cannot represent.  Testing the frequency-support
+    prediction therefore requires this placement; using ``q_first`` would silently
+    let the classical head escape the very restriction under test.
 ``q_head``
     ``x -> MLP -> VQC -> Linear``.  The circuit sees *learned* features, so the
     network can warp coordinates before the fixed basis is applied.
@@ -46,7 +53,7 @@ import torch.nn as nn
 
 from .circuits import CircuitConfig, QuantumLayer, frequency_set
 
-PLACEMENTS = ("q_first", "q_head", "q_middle")
+PLACEMENTS = ("q_first", "q_linear", "q_head", "q_middle")
 
 
 class DomainScaler(nn.Module):
@@ -134,15 +141,21 @@ class QAPINN(nn.Module):
         self.placement = placement
         self.circuit_cfg = circuit
 
-        if placement == "q_first":
+        if placement in ("q_first", "q_linear"):
             if circuit.input_dim != input_dim:
                 raise ValueError(
-                    f"q_first needs circuit.input_dim == {input_dim}, got {circuit.input_dim}"
+                    f"{placement} needs circuit.input_dim == {input_dim}, "
+                    f"got {circuit.input_dim}"
                 )
             self.scaler = DomainScaler(bounds, (0.0, np.pi))
             self.pre = None
             self.q = QuantumLayer(circuit, seed=seed)
-            self.post = mlp([circuit.n_outputs] + [width] * depth + [output_dim])
+            if placement == "q_linear":
+                self.post = nn.Linear(circuit.n_outputs, output_dim)
+                nn.init.xavier_normal_(self.post.weight)
+                nn.init.zeros_(self.post.bias)
+            else:
+                self.post = mlp([circuit.n_outputs] + [width] * depth + [output_dim])
         else:
             self.scaler = DomainScaler(bounds, (-1.0, 1.0))
             self.pre = mlp([input_dim] + [width] * depth + [circuit.input_dim])
@@ -191,7 +204,9 @@ def build_model(spec: dict, pde, seed: int | None = None) -> nn.Module:
         circuit_spec = dict(spec["circuit"])
         placement = spec.get("placement", "q_first")
         circuit_spec.setdefault(
-            "input_dim", pde.input_dim if placement == "q_first" else circuit_spec.get("input_dim", 2)
+            "input_dim",
+            pde.input_dim if placement in ("q_first", "q_linear")
+            else circuit_spec.get("input_dim", 2),
         )
         cfg = CircuitConfig(**circuit_spec)
         return QAPINN(**common, circuit=cfg, placement=placement,
