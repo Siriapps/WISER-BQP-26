@@ -167,6 +167,46 @@ def fig_frequency_matching(by_name: dict) -> None:
     _save(fig, "fig02_frequency_matching.png")
 
 
+def fig_frequency_matching_strict(by_name: dict) -> None:
+    """The clean support test: linear read-out, so the model IS band-limited to Omega."""
+    circuits = [("omega4", r"$\Omega_{\max}=4$  (4q, L=2)", 4),
+                ("omega8", r"$\Omega_{\max}=8$  (4q, L=4)", 8),
+                ("omega28", r"$\Omega_{\max}=28$  (6q, L=4, exp)", 28)]
+    ks = [2, 5, 9]
+    if not any(f"freqstrict__k{k}__{c}" in by_name for k in ks for c, _, _ in circuits):
+        return
+
+    fig, ax = plt.subplots(figsize=(6.6, 3.9))
+    for i, (cname, label, omega) in enumerate(circuits):
+        means, errs, xs = [], [], []
+        for k in ks:
+            recs = by_name.get(f"freqstrict__k{k}__{cname}", [])
+            if not recs:
+                continue
+            m, sd = agg(recs)
+            xs.append(k)
+            means.append(m)
+            errs.append(sd)
+        if not xs:
+            continue
+        ax.errorbar(xs, means, yerr=errs, marker="o", markersize=7, capsize=3,
+                    color=SERIES[i], label=label, zorder=3)
+        # Shade the region this circuit cannot represent.
+        if omega < max(ks):
+            ax.axvspan(omega, max(ks) + 0.4, color=SERIES[i], alpha=0.06, zorder=0)
+            ax.axvline(omega, color=SERIES[i], linestyle=":", linewidth=1.3, alpha=0.8)
+    ax.set_yscale("log")
+    ax.set_xticks(ks)
+    ax.set_xlim(1.5, 9.5)
+    ax.set_xlabel("target spatial mode $k$")
+    ax.set_ylabel("relative $L^2$ error")
+    ax.set_title("Strict test: linear read-out keeps the model band-limited to $\\Omega$\n"
+                 "shading marks each circuit's unrepresentable region")
+    ax.legend(fontsize=8)
+    ax.set_axisbelow(True)
+    _save(fig, "fig02b_frequency_matching_strict.png")
+
+
 def fig_spectra(by_name: dict) -> None:
     """Learned vs target sine spectrum, per model."""
     pdes = [p for p in ("heat1d", "helmholtz2d") if f"{p}__qapinn_default" in by_name]
@@ -468,7 +508,8 @@ def main() -> None:
     records = load_results()
     print(f"loaded {len(records)} result records")
     by_name = group_by_name(records)
-    for fn in (fig_headline, fig_frequency_matching, fig_spectra, fig_ablations,
+    for fn in (fig_headline, fig_frequency_matching, fig_frequency_matching_strict,
+               fig_spectra, fig_ablations,
                fig_ntk, fig_tuning_curves, fig_cost, fig_convergence,
                fig_generalisation, fig_solution_fields):
         try:

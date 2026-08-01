@@ -200,7 +200,9 @@ Two predictions follow immediately, and they point in opposite directions:
 * **(P1) Necessity.** If the target contains mode $k^\*$ and $k^\*\notin\Omega$, then
   $b_{k^\*}$ is unattainable, the residual retains an irreducible
   $O(\alpha^2 k^{\*4}|b_{k^\*}|^2)$ floor, and accuracy collapses. The collapse should be
-  *sharp* in $k^\*$ and located exactly at $\Omega_{\max}$.
+  *sharp* in $k^\*$ and located exactly at $\Omega_{\max}$. **Section 5 refutes this as the
+  operative constraint**: failure sets in well inside the support, because representability
+  and optimisability are not the same thing (Section 2.2).
 * **(P2) Harm.** If the target is smooth but $\Omega$ reaches far beyond its bandwidth,
   every spurious high-$k$ coefficient the circuit can express is penalised by $k^4$. The
   optimiser must spend capacity driving those to zero, and the effective problem is
@@ -327,12 +329,41 @@ Mean ± standard deviation over 3 seeds. `n_par` is trainable parameters.
 
 ## 5. The decisive experiment: frequency matching
 
-This is the sharpest test in the report, because the prediction is made *before* the run
-and names the exact failure point. We solve the heat equation with a **single** spatial
+This is the sharpest test in the report, because the predictions were made *before* the
+runs and named exact failure points. We solve the heat equation with a **single** spatial
 mode $k\in\{2,5,9\}$, using circuits whose support is known in advance from (2.1):
-$\Omega_{\max}\in\{4,8,28\}$. Prediction P1 says accuracy must collapse when
-$k>\Omega_{\max}$ and not before; the classical PINN, having no frequency restriction,
-calibrates how intrinsically hard each $k$ is.
+$\Omega_{\max}\in\{4,8,28\}$. The strict `q_linear` read-out (Section 2.3.1) keeps the
+composite model exactly band-limited to $\Omega$, so P1 is testable as stated.
+
+**The experiment split the two predictions apart, and one of them failed.**
+
+**P2 is confirmed, decisively.** Holding the target fixed at the easiest mode $k=2$ and
+widening the support alone degrades accuracy by almost an order of magnitude:
+
+| support | $\Omega_{\max}=4$ (4q, $L$=2) | $\Omega_{\max}=8$ (4q, $L$=4) | $\Omega_{\max}=28$ (6q, exp) |
+|---|---|---|---|
+| rel. $L^2$ at $k=2$ | $1.3\times10^{-1}$ | $1.2\times10^{-1}$ | $9.3\times10^{-1}$ |
+| trainable parameters | 29 | 45 | 67 |
+
+The widest-support circuit is also the *largest*, so this is not a capacity limitation — it
+has more parameters and performs an order of magnitude worse on an easier target. This is
+the $\omega^{2p}$ penalty of (2.2) made visible: support the solution does not need is not
+free, it is actively harmful. One caveat we state plainly: the $\Omega_{\max}=28$ circuit
+uses 6 qubits rather than 4, so excess-support harm and gradient concentration (Section 8)
+both push the same way here and this comparison alone does not separate them.
+
+**P1 is refuted as the operative constraint.** The predicted cliff at $\Omega_{\max}$ does
+not appear. At $k=5$ the $\Omega_{\max}=8$ circuit fails just as completely as the
+$\Omega_{\max}=4$ circuit ($\approx 1.1$ versus $\approx 1.0$ relative $L^2$ — i.e. no
+better than predicting zero), *even though $5\in\Omega$ and the target is exactly
+representable*. Membership in $\Omega$ is necessary but nowhere near sufficient.
+
+This is the clearest evidence in the study for the argument of Section 2.2: what binds in
+practice is not the frequency support but the **coefficient map**. The circuit can express
+$\sin(5s)$; it cannot be optimised onto it, because the $O(nL)$ parameters reach only a
+low-dimensional, unitarity-constrained slice of the coefficient space. A theory of QAPINN
+expressivity based on $\Omega$ alone — which is how the data re-uploading result is usually
+invoked — predicts the wrong failure point.
 
 <!-- BEGIN:table_frequency_matching -->
 ### Frequency-matching test (heat equation, single spatial mode $k$)
@@ -403,9 +434,47 @@ _(no runs yet)_
 
 ---
 
-## 9. Findings, design rules, and limitations
+## 9. Design rules and limitations
 
-*Filled in from the completed sweep — see `docs/FINDINGS.md` for the standalone summary.*
+### 9.1 A procedure for choosing a circuit
+
+The theory in Section 2 turns circuit design into a spectral question that can be answered
+*before* training:
+
+| Step | Decision | Rule |
+|---|---|---|
+| 1 | Estimate the solution's bandwidth $k_{\max}$ | From a manufactured solution, a coarse classical solve, or the initial condition's spectrum |
+| 2 | Choose $\Omega_{\max}$ | $\Omega_{\max} \gtrsim k_{\max}$, **and not far beyond** — by (2.2) the residual charges $\omega^{2p}$ in the loss for excess support |
+| 3 | Choose the encoding, not the qubit count | $\lambda_j = 2^{j-1}$ gives $\Omega_{\max}=L(2^{n_k}-1)$; plain re-uploading only $L n_k$. Reach high frequencies by *scaling*, not by adding qubits |
+| 4 | Choose depth $L$ | $L$ multiplies $\Omega_{\max}$ linearly and costs parameters linearly — the cheapest knob once the encoding is fixed |
+| 5 | Choose the measurement | Local $Z_j$ for gradient health; $Z_iZ_j$ correlators add read-out channels cheaply; avoid global $Z^{\otimes n}$ |
+| 6 | Choose entanglement | Keep the light cone *shallow*: Section 8 shows entanglement, not the observable, is what destroys gradient scaling |
+| 7 | Decide the head | A nonlinear head buys expressivity but forfeits the exact support guarantee (Section 2.3.1). Choose deliberately |
+| 8 | Run the Fourier-feature control | If it matches the QAPINN, the gain was the basis, not the quantum layer |
+
+### 9.2 Problem-class recommendations
+
+| Solution character | Example | Recommendation |
+|---|---|---|
+| Smooth, diffusive, low bandwidth | Heat | **Do not use a quantum layer.** Wide support is a liability (P2), and a small MLP is better and far cheaper |
+| Narrowband but high-frequency | Helmholtz at large $a$ | The oscillatory basis is genuinely useful — but a classical Fourier-feature layer captures it at lower cost |
+| Broadband / sharp layers | Burgers | No finite $\Omega$ covers the target; expect the quantum layer to underperform |
+| Periodic in some direction | wakes, vortex shedding | The best structural fit for a periodic basis; encode only the periodic coordinate |
+| Exponential / boundary-layer structure | Kovasznay in $x$ | Poor fit — the basis is periodic and the solution is not |
+
+### 9.3 Limitations
+
+* **Noiseless simulation only.** Nothing here bounds hardware behaviour. Shot noise is likely
+  the dominant practical obstacle, because the PINN residual takes *second* derivatives of
+  expectation values.
+* **Small circuits, few seeds.** 4 CPU cores, no GPU: 2–6 qubits, 2–3 seeds. Differences
+  smaller than the seed spread are labelled as such and not interpreted.
+* **The design rule needs the spectrum it is meant to help you choose.** We use manufactured
+  problems where it is known; adaptive support estimation is future work.
+* **The NTK analysis assumes near-lazy training**, which small QAPINNs may violate.
+* **An engineering assumption that did not hold.** The custom simulator was written expecting
+  a large speed-up over PennyLane and delivered ~1.5×; at these register sizes the cost is
+  autograd graph overhead, not linear algebra.
 
 ---
 
