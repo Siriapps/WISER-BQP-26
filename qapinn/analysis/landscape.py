@@ -47,7 +47,7 @@ def loss_surface(model, loss_fn, n_grid: int = 21, span: float = 1.0, seed: int 
                 with torch.no_grad():
                     for p, p0, u, v in zip(params, original, d1, d2):
                         p.copy_(p0 + a * u + b * v)
-                surface[i, j] = float(loss_fn())
+                surface[i, j] = float(loss_fn().detach())
     finally:
         with torch.no_grad():
             for p, p0 in zip(params, original):
