@@ -122,12 +122,15 @@ def table_support(by_name) -> str:
              "| qubits | layers | encoding | qubits/feature | $\\Omega_{\\max}$ | $|\\Omega|$ | circuit params |",
              "|---|---|---|---|---|---|---|"]
     seen = set()
-    for n in (2, 3, 4, 6):
+    for n in (2, 4, 6):
         for L in (1, 2, 4, 6):
             for enc in ("reupload", "linear", "exp"):
                 cfg = CircuitConfig(n_qubits=n, n_layers=L, encoding=enc, input_dim=2)
                 omega = frequency_set(cfg, 1)
-                key = (n, L, enc)
+                # With one qubit per feature every encoding gives the same support,
+                # so collapse rows that are genuinely identical rather than implying
+                # the encoding choice did something.
+                key = (n, L, int(omega.max()), len(omega))
                 if key in seen:
                     continue
                 seen.add(key)

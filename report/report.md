@@ -105,6 +105,60 @@ $\lambda_j = 2^{j-1}$, $\Omega$ contains every integer up to $L(2^{n_k}-1)$: the
 is "expressive", and it is the design knob that matters most.
 
 <!-- BEGIN:table_support -->
+### Accessible frequency support $\Omega$ by circuit
+
+Computed from the encoding generators; independent of the trained parameters.
+
+| qubits | layers | encoding | qubits/feature | $\Omega_{\max}$ | $|\Omega|$ | circuit params |
+|---|---|---|---|---|---|---|
+| 2 | 1 | reupload | 1 | 1 | 2 | 8 |
+| 2 | 1 | linear | 1 | 1 | 2 | 8 |
+| 2 | 1 | exp | 1 | 1 | 2 | 8 |
+| 2 | 2 | reupload | 1 | 2 | 3 | 12 |
+| 2 | 2 | linear | 1 | 2 | 3 | 12 |
+| 2 | 2 | exp | 1 | 2 | 3 | 12 |
+| 2 | 4 | reupload | 1 | 4 | 5 | 20 |
+| 2 | 4 | linear | 1 | 4 | 5 | 20 |
+| 2 | 4 | exp | 1 | 4 | 5 | 20 |
+| 2 | 6 | reupload | 1 | 6 | 7 | 28 |
+| 2 | 6 | linear | 1 | 6 | 7 | 28 |
+| 2 | 6 | exp | 1 | 6 | 7 | 28 |
+| 3 | 1 | reupload | 1 | 1 | 2 | 12 |
+| 3 | 1 | linear | 1 | 1 | 2 | 12 |
+| 3 | 1 | exp | 1 | 1 | 2 | 12 |
+| 3 | 2 | reupload | 1 | 2 | 3 | 18 |
+| 3 | 2 | linear | 1 | 2 | 3 | 18 |
+| 3 | 2 | exp | 1 | 2 | 3 | 18 |
+| 3 | 4 | reupload | 1 | 4 | 5 | 30 |
+| 3 | 4 | linear | 1 | 4 | 5 | 30 |
+| 3 | 4 | exp | 1 | 4 | 5 | 30 |
+| 3 | 6 | reupload | 1 | 6 | 7 | 42 |
+| 3 | 6 | linear | 1 | 6 | 7 | 42 |
+| 3 | 6 | exp | 1 | 6 | 7 | 42 |
+| 4 | 1 | reupload | 2 | 2 | 3 | 16 |
+| 4 | 1 | linear | 2 | 3 | 4 | 16 |
+| 4 | 1 | exp | 2 | 3 | 4 | 16 |
+| 4 | 2 | reupload | 2 | 4 | 5 | 24 |
+| 4 | 2 | linear | 2 | 6 | 7 | 24 |
+| 4 | 2 | exp | 2 | 6 | 7 | 24 |
+| 4 | 4 | reupload | 2 | 8 | 9 | 40 |
+| 4 | 4 | linear | 2 | 12 | 13 | 40 |
+| 4 | 4 | exp | 2 | 12 | 13 | 40 |
+| 4 | 6 | reupload | 2 | 12 | 13 | 56 |
+| 4 | 6 | linear | 2 | 18 | 19 | 56 |
+| 4 | 6 | exp | 2 | 18 | 19 | 56 |
+| 6 | 1 | reupload | 3 | 3 | 4 | 24 |
+| 6 | 1 | linear | 3 | 6 | 7 | 24 |
+| 6 | 1 | exp | 3 | 7 | 8 | 24 |
+| 6 | 2 | reupload | 3 | 6 | 7 | 36 |
+| 6 | 2 | linear | 3 | 12 | 13 | 36 |
+| 6 | 2 | exp | 3 | 14 | 15 | 36 |
+| 6 | 4 | reupload | 3 | 12 | 13 | 60 |
+| 6 | 4 | linear | 3 | 24 | 25 | 60 |
+| 6 | 4 | exp | 3 | 28 | 29 | 60 |
+| 6 | 6 | reupload | 3 | 18 | 19 | 84 |
+| 6 | 6 | linear | 3 | 36 | 37 | 84 |
+| 6 | 6 | exp | 3 | 42 | 43 | 84 |
 <!-- END:table_support -->
 
 ### 2.2 What the circuit does *not* buy: coefficient freedom
@@ -236,6 +290,15 @@ justification is that it makes higher-order autodiff through the circuit straigh
 ## 4. Main results
 
 <!-- BEGIN:table_headline -->
+### Main comparison: accuracy, cost and generalisation
+
+Mean ± standard deviation over 3 seeds. `n_par` is trainable parameters.
+
+| PDE | Model | rel. $L^2$ | PDE residual (RMS) | n_par | train time (s) | extrapolation rel. $L^2$ |
+|---|---|---|---|---|---|---|
+| Heat 1D | PINN (standard) | 1.60e-03 ± 7.91e-04 | 2.13e-02 ± 2.60e-03 | 7851 | 64 | 2.22e-01 ± 1.64e-02 |
+| Heat 1D | PINN (param-matched) | 2.77e-03 ± 2.70e-04 | 4.75e-02 ± 2.67e-03 | 1341 | 30 | 2.38e-01 ± 3.10e-02 |
+| Heat 1D | Fourier-feature PINN | 2.45e-03 ± 2.73e-04 | 6.34e-02 ± 7.66e-03 | 3201 | 43 | 1.32e+00 ± 2.45e-01 |
 <!-- END:table_headline -->
 
 ![Accuracy by model and PDE](../figures/fig01_headline_accuracy.png)
@@ -256,6 +319,12 @@ $k>\Omega_{\max}$ and not before; the classical PINN, having no frequency restri
 calibrates how intrinsically hard each $k$ is.
 
 <!-- BEGIN:table_frequency_matching -->
+### Frequency-matching test (heat equation, single spatial mode $k$)
+
+Prediction: error collapses when $k > \Omega_{\max}$, and only then.
+
+| Model | $\Omega_{\max}$ | $k=2$ | $k=5$ | $k=9$ |
+|---|---|---|---|---|
 <!-- END:table_frequency_matching -->
 
 ![Frequency matching](../figures/fig02_frequency_matching.png)
@@ -267,6 +336,12 @@ calibrates how intrinsically hard each $k$ is.
 ## 6. Circuit design ablations
 
 <!-- BEGIN:table_ablations -->
+### Circuit design ablations (relative $L^2$, 2 seeds)
+
+Bold marks the default configuration held fixed while other factors vary.
+
+| Factor | Level | Heat 1D | Helmholtz 2D |
+|---|---|---|---|
 <!-- END:table_ablations -->
 
 ![Ablations](../figures/fig04_ablations.png)
@@ -285,6 +360,15 @@ same basis, making the comparison a measurement rather than an analogy.
 means each unit is a pure tone, larger values mean broadband units.
 
 <!-- BEGIN:table_xai -->
+### Unit-level and optimisation diagnostics
+
+`participation` is the mean number of sine modes a single unit carries (1.0 = each unit is a pure tone). `grad cosine` is the mean pairwise cosine between loss-term gradients (negative = terms fight).
+
+| PDE | Model | units | participation | grad cosine | NTK decay $a$ |
+|---|---|---|---|---|---|
+| Heat 1D | PINN (standard) | 50 | 3.094 | -0.065 | 7.849 |
+| Heat 1D | PINN (param-matched) | 20 | 2.856 | -0.031 | 8.242 |
+| Heat 1D | Fourier-feature PINN | 32 | 4.903 | -0.107 | 3.166 |
 <!-- END:table_xai -->
 
 ![Tuning curves](../figures/fig07_tuning_curves.png)
@@ -296,6 +380,7 @@ means each unit is a pure tone, larger values mean broadband units.
 ## 8. Barren plateaus and the usable circuit size
 
 <!-- BEGIN:table_barren -->
+_(no runs yet)_
 <!-- END:table_barren -->
 
 ![Barren plateaus](../figures/fig05_barren_plateaus.png)

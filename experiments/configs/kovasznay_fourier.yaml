@@ -1,0 +1,20 @@
+# Fourier-feature control on the CFD case. `freqs` is omitted, so the frequency
+# set is taken from the circuit below -- i.e. the classical model is given
+# exactly the frequency support the quantum layer would have had.
+name: kovasznay__fourier_pinn
+seed: 0
+pde: {name: kovasznay, params: {re: 40.0}}
+model:
+  kind: fourier_pinn
+  width: 32
+  depth: 3
+  circuit: {n_qubits: 4, n_layers: 4, encoding: reupload, entangler: ring, measurement: local_z}
+train:
+  epochs_adam: 8000
+  epochs_lbfgs: 150
+  w_constraint: 20.0
+  n_collocation: 4000
+  batch_size: 384
+  n_constraint: 200
+  eval_every: 500
+  lbfgs_points: 1500

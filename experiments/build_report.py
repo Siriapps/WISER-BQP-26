@@ -36,11 +36,14 @@ def main() -> None:
     }
     text = REPORT.read_text()
     for key, body in blocks.items():
-        pattern = re.compile(rf"(<!-- BEGIN:{key} -->\n).*?(\n<!-- END:{key} -->)", re.S)
+        # The markers may sit on adjacent lines (empty region) or wrap existing
+        # content, so the newlines between them are optional and re-emitted here.
+        pattern = re.compile(rf"<!-- BEGIN:{key} -->.*?<!-- END:{key} -->", re.S)
         if not pattern.search(text):
             print(f"  marker {key} not found, skipping")
             continue
-        text = pattern.sub(lambda m: m.group(1) + (body or "_(no runs yet)_") + m.group(2), text)
+        replacement = (f"<!-- BEGIN:{key} -->\n{body or '_(no runs yet)_'}\n<!-- END:{key} -->")
+        text = pattern.sub(lambda _m: replacement, text)
     REPORT.write_text(text)
     n = sum(len(v) for v in by_name.values())
     print(f"injected {len(blocks)} tables from {n} run records into {REPORT.relative_to(ROOT)}")

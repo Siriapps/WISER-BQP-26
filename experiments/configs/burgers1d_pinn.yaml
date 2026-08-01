@@ -1,0 +1,14 @@
+# Classical PINN baseline on Burgers -- the standard benchmark configuration.
+name: burgers1d__pinn_standard
+seed: 0
+pde: {name: burgers1d, params: {}}
+model: {kind: pinn, width: 50, depth: 4}
+train:
+  epochs_adam: 8000
+  epochs_lbfgs: 150
+  w_constraint: 20.0
+  n_collocation: 4000
+  batch_size: 384
+  n_constraint: 200
+  eval_every: 500
+  lbfgs_points: 1500

@@ -1,0 +1,27 @@
+# Single QAPINN run on the heat equation -- the default quantum layer.
+# Reproduces results/heat1d__qapinn_default__seed0.json
+name: heat1d__qapinn_default
+seed: 0
+pde:
+  name: heat1d
+  params: {alpha: 0.1, modes: [1, 4], amps: [1.0, 0.5]}
+model:
+  kind: qapinn
+  placement: q_first      # circuit sees raw (rescaled) coordinates
+  width: 32
+  depth: 2
+  circuit:
+    n_qubits: 4
+    n_layers: 4           # re-uploading depth L
+    encoding: reupload    # angle | reupload | linear | exp
+    entangler: ring       # none | ring | all2all | brickwork
+    measurement: local_z  # z0 | local_z | zz | global_z
+train:
+  epochs_adam: 6000
+  epochs_lbfgs: 120
+  w_constraint: 20.0
+  n_collocation: 4000
+  batch_size: 384
+  n_constraint: 200
+  eval_every: 500
+  lbfgs_points: 1500
