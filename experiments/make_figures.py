@@ -168,17 +168,24 @@ def fig_frequency_matching(by_name: dict) -> None:
 
 
 def fig_frequency_matching_strict(by_name: dict) -> None:
-    """The clean support test: linear read-out, so the model IS band-limited to Omega."""
-    circuits = [("omega4", r"$\Omega_{\max}=4$  (4q, L=2)", 4),
-                ("omega8", r"$\Omega_{\max}=8$  (4q, L=4)", 8),
-                ("omega28", r"$\Omega_{\max}=28$  (6q, L=4, exp)", 28)]
+    """The clean support test -- and the prediction it refutes.
+
+    With a linear read-out the model is exactly band-limited to Omega, so a cliff
+    at Omega_max was the prediction.  What the data shows instead is that the
+    Omega_max=4 and Omega_max=8 curves lie on top of each other: failure at k=5
+    is identical whether or not the target is representable.  The figure is drawn
+    to make that coincidence the visible point.
+    """
+    circuits = [("omega4", r"$\Omega_{\max}=4$  (4q, $L$=2, 29 par)", 4),
+                ("omega8", r"$\Omega_{\max}=8$  (4q, $L$=4, 45 par)", 8),
+                ("omega28", r"$\Omega_{\max}=28$  (6q, exp, 67 par)", 28)]
     ks = [2, 5, 9]
     if not any(f"freqstrict__k{k}__{c}" in by_name for k in ks for c, _, _ in circuits):
         return
 
-    fig, ax = plt.subplots(figsize=(6.6, 3.9))
+    fig, ax = plt.subplots(figsize=(7.0, 4.1))
     for i, (cname, label, omega) in enumerate(circuits):
-        means, errs, xs = [], [], []
+        xs, means, errs = [], [], []
         for k in ks:
             recs = by_name.get(f"freqstrict__k{k}__{cname}", [])
             if not recs:
@@ -189,20 +196,30 @@ def fig_frequency_matching_strict(by_name: dict) -> None:
             errs.append(sd)
         if not xs:
             continue
-        ax.errorbar(xs, means, yerr=errs, marker="o", markersize=7, capsize=3,
-                    color=SERIES[i], label=label, zorder=3)
-        # Shade the region this circuit cannot represent.
-        if omega < max(ks):
-            ax.axvspan(omega, max(ks) + 0.4, color=SERIES[i], alpha=0.06, zorder=0)
-            ax.axvline(omega, color=SERIES[i], linestyle=":", linewidth=1.3, alpha=0.8)
+        ax.errorbar(xs, means, yerr=errs, marker="o", markersize=8, capsize=3,
+                    color=SERIES[i], label=label, zorder=3,
+                    linestyle="-" if len(xs) > 1 else "none")
+        if omega <= max(ks):
+            ax.axvline(omega, color=SERIES[i], linestyle=":", linewidth=1.3, alpha=0.75)
+
+    ax.axhline(1.0, color=INK2, linestyle="--", linewidth=1.1, alpha=0.7, zorder=1)
+    ax.annotate("rel. $L^2$ = 1: no better than predicting zero",
+                xy=(8.9, 1.0), xytext=(0, -14), textcoords="offset points",
+                ha="right", fontsize=8, color=INK2)
+    # The refutation: at k=5 the representable circuit fails just as hard.
+    m8 = agg(by_name.get("freqstrict__k5__omega8", []))[0]
+    if np.isfinite(m8):
+        ax.annotate("$k=5$ IS inside $\\Omega$ here —\nand it fails identically",
+                    xy=(5, m8), xytext=(5.9, 0.33), fontsize=8.5, color=SERIES[1],
+                    arrowprops=dict(arrowstyle="->", color=SERIES[1], lw=1.2))
     ax.set_yscale("log")
     ax.set_xticks(ks)
-    ax.set_xlim(1.5, 9.5)
-    ax.set_xlabel("target spatial mode $k$")
+    ax.set_xlim(1.5, 9.6)
+    ax.set_xlabel("target spatial mode $k$   (dotted lines mark each circuit's $\\Omega_{\\max}$)")
     ax.set_ylabel("relative $L^2$ error")
-    ax.set_title("Strict test: linear read-out keeps the model band-limited to $\\Omega$\n"
-                 "shading marks each circuit's unrepresentable region")
-    ax.legend(fontsize=8)
+    ax.set_title("Membership in $\\Omega$ does not predict failure\n"
+                 "representability is necessary, but the coefficient map is what binds")
+    ax.legend(fontsize=8, loc="lower right")
     ax.set_axisbelow(True)
     _save(fig, "fig02b_frequency_matching_strict.png")
 
