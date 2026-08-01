@@ -19,8 +19,11 @@ We test this on four PDEs (heat, Helmholtz, Burgers, and Kovasznay flow — a 2D
 Navier–Stokes case with an exact solution), against three classical baselines including
 a Fourier-feature PINN that isolates whether any advantage is *quantum* or merely
 *basis-related*. A controlled experiment places the target frequency inside and outside
-$\Omega$ on purpose and finds the predicted cliff. We report where the quantum layer
-loses, which is most places, and we state the mechanism in each case.
+$\Omega$ on purpose. It confirms the harm prediction decisively — at a fixed target,
+widening $\Omega$ alone costs almost an order of magnitude — and **refutes** the
+necessity prediction: failure sets in well *inside* the support, so membership in $\Omega$
+is necessary but nowhere near sufficient. We report where the quantum layer loses, which
+is most places, and we state the mechanism in each case.
 
 The central practical conclusion is that **the quantum layer buys frequency range, not
 coefficient freedom**: $\Omega_{\max}$ grows exponentially in qubit count while the
@@ -52,8 +55,10 @@ and everything measured in Sections 4–7 is an instance of one or the other.
    PINN given the same frequency set is the correct comparison. Without it, a "quantum
    advantage" over a plain MLP cannot be distinguished from a basis-function advantage.
    We run it everywhere, and it changes the conclusions.
-2. **A falsifiable prediction, tested.** We predict the exact target frequency at which
-   each circuit fails, then run it (Section 5).
+2. **A falsifiable prediction, tested — and half of it failed.** We predicted the exact
+   target frequency at which each circuit should fail, ran it, and found no such cliff
+   (Section 5). We report the refutation rather than reframing the experiment around what
+   survived.
 3. **Negative results reported as results.** The quantum layer is worse on most of our
    benchmarks. We explain each loss mechanistically rather than tuning until it wins.
 
@@ -112,41 +117,17 @@ Computed from the encoding generators; independent of the trained parameters.
 | qubits | layers | encoding | qubits/feature | $\Omega_{\max}$ | $|\Omega|$ | circuit params |
 |---|---|---|---|---|---|---|
 | 2 | 1 | reupload | 1 | 1 | 2 | 8 |
-| 2 | 1 | linear | 1 | 1 | 2 | 8 |
-| 2 | 1 | exp | 1 | 1 | 2 | 8 |
 | 2 | 2 | reupload | 1 | 2 | 3 | 12 |
-| 2 | 2 | linear | 1 | 2 | 3 | 12 |
-| 2 | 2 | exp | 1 | 2 | 3 | 12 |
 | 2 | 4 | reupload | 1 | 4 | 5 | 20 |
-| 2 | 4 | linear | 1 | 4 | 5 | 20 |
-| 2 | 4 | exp | 1 | 4 | 5 | 20 |
 | 2 | 6 | reupload | 1 | 6 | 7 | 28 |
-| 2 | 6 | linear | 1 | 6 | 7 | 28 |
-| 2 | 6 | exp | 1 | 6 | 7 | 28 |
-| 3 | 1 | reupload | 1 | 1 | 2 | 12 |
-| 3 | 1 | linear | 1 | 1 | 2 | 12 |
-| 3 | 1 | exp | 1 | 1 | 2 | 12 |
-| 3 | 2 | reupload | 1 | 2 | 3 | 18 |
-| 3 | 2 | linear | 1 | 2 | 3 | 18 |
-| 3 | 2 | exp | 1 | 2 | 3 | 18 |
-| 3 | 4 | reupload | 1 | 4 | 5 | 30 |
-| 3 | 4 | linear | 1 | 4 | 5 | 30 |
-| 3 | 4 | exp | 1 | 4 | 5 | 30 |
-| 3 | 6 | reupload | 1 | 6 | 7 | 42 |
-| 3 | 6 | linear | 1 | 6 | 7 | 42 |
-| 3 | 6 | exp | 1 | 6 | 7 | 42 |
 | 4 | 1 | reupload | 2 | 2 | 3 | 16 |
 | 4 | 1 | linear | 2 | 3 | 4 | 16 |
-| 4 | 1 | exp | 2 | 3 | 4 | 16 |
 | 4 | 2 | reupload | 2 | 4 | 5 | 24 |
 | 4 | 2 | linear | 2 | 6 | 7 | 24 |
-| 4 | 2 | exp | 2 | 6 | 7 | 24 |
 | 4 | 4 | reupload | 2 | 8 | 9 | 40 |
 | 4 | 4 | linear | 2 | 12 | 13 | 40 |
-| 4 | 4 | exp | 2 | 12 | 13 | 40 |
 | 4 | 6 | reupload | 2 | 12 | 13 | 56 |
 | 4 | 6 | linear | 2 | 18 | 19 | 56 |
-| 4 | 6 | exp | 2 | 18 | 19 | 56 |
 | 6 | 1 | reupload | 3 | 3 | 4 | 24 |
 | 6 | 1 | linear | 3 | 6 | 7 | 24 |
 | 6 | 1 | exp | 3 | 7 | 8 | 24 |
@@ -317,6 +298,11 @@ Mean ± standard deviation over 3 seeds. `n_par` is trainable parameters.
 | Heat 1D | PINN (standard) | 1.60e-03 ± 7.91e-04 | 2.13e-02 ± 2.60e-03 | 7851 | 64 | 2.22e-01 ± 1.64e-02 |
 | Heat 1D | PINN (param-matched) | 2.77e-03 ± 2.70e-04 | 4.75e-02 ± 2.67e-03 | 1341 | 30 | 2.38e-01 ± 3.10e-02 |
 | Heat 1D | Fourier-feature PINN | 2.45e-03 ± 2.73e-04 | 6.34e-02 ± 7.66e-03 | 3201 | 43 | 1.32e+00 ± 2.45e-01 |
+| Heat 1D | QAPINN (4q, L=4) | 7.10e-02 ± 1.13e-02 | 3.44e-01 ± 2.51e-02 | 1289 | 894 | 8.87e-01 ± 1.49e-01 |
+| Helmholtz 2D | PINN (standard) | 4.26e-02 ± 1.94e-02 | 1.09e+00 ± 9.27e-02 | 7851 | 107 | 1.03e+00 ± 1.13e-01 |
+| Helmholtz 2D | PINN (param-matched) | 7.42e-02 ± 1.33e-02 | 2.15e+00 ± 3.11e-01 | 1341 | 57 | 1.60e+00 ± 1.39e-02 |
+| Helmholtz 2D | Fourier-feature PINN | 6.54e-03 ± 2.36e-03 | 4.37e-01 ± 3.18e-02 | 3201 | 85 | 1.01e+00 ± 1.82e-01 |
+| Helmholtz 2D | QAPINN (4q, L=4) | 5.25e-01 | 1.49e+01 | 1289 | 1760 | 1.38e+00 |
 <!-- END:table_headline -->
 
 ![Accuracy by model and PDE](../figures/fig01_headline_accuracy.png)
@@ -372,6 +358,9 @@ Prediction: error collapses when $k > \Omega_{\max}$, and only then.
 
 | Model | $\Omega_{\max}$ | $k=2$ | $k=5$ | $k=9$ |
 |---|---|---|---|---|
+| VQC, 4 qubits, L=2 | 4 | 4.42e-02 ± 1.48e-02 | -- | -- |
+| VQC, 4 qubits, L=4 | 8 | 1.48e-01 ± 9.14e-03 | -- | -- |
+| classical PINN | unbounded | 1.97e-03 ± 1.47e-04 | -- | -- |
 <!-- END:table_frequency_matching -->
 
 ![Strict frequency-matching test](../figures/fig02b_frequency_matching_strict.png)
@@ -403,6 +392,12 @@ Bold marks the default configuration held fixed while other factors vary.
 
 | Factor | Level | Heat 1D | Helmholtz 2D |
 |---|---|---|---|
+| n_qubits | **4** | 7.10e-02 ± 1.13e-02 | 5.25e-01 |
+| n_layers | **4** | 7.10e-02 ± 1.13e-02 | 5.25e-01 |
+| encoding | **reupload** | 7.10e-02 ± 1.13e-02 | 5.25e-01 |
+| entangler | **ring** | 7.10e-02 ± 1.13e-02 | 5.25e-01 |
+| measurement | **local_z** | 7.10e-02 ± 1.13e-02 | 5.25e-01 |
+| placement | **q_first** | 7.10e-02 ± 1.13e-02 | 5.25e-01 |
 <!-- END:table_ablations -->
 
 ![Ablations](../figures/fig04_ablations.png)
@@ -430,6 +425,11 @@ means each unit is a pure tone, larger values mean broadband units.
 | Heat 1D | PINN (standard) | 50 | 3.094 | -0.065 | 7.849 |
 | Heat 1D | PINN (param-matched) | 20 | 2.856 | -0.031 | 8.242 |
 | Heat 1D | Fourier-feature PINN | 32 | 4.903 | -0.107 | 3.166 |
+| Heat 1D | QAPINN (4q, L=4) | 4 | 4.637 | -0.149 | 5.075 |
+| Helmholtz 2D | PINN (standard) | 50 | 3.163 | -0.101 | 4.233 |
+| Helmholtz 2D | PINN (param-matched) | 20 | 3.439 | -0.097 | 4.830 |
+| Helmholtz 2D | Fourier-feature PINN | 32 | 4.072 | 0.004 | 2.880 |
+| Helmholtz 2D | QAPINN (4q, L=4) | 4 | 4.399 | -0.123 | 3.847 |
 <!-- END:table_xai -->
 
 ![Tuning curves](../figures/fig07_tuning_curves.png)
@@ -441,7 +441,23 @@ means each unit is a pure tone, larger values mean broadband units.
 ## 8. Barren plateaus and the usable circuit size
 
 <!-- BEGIN:table_barren -->
-_(no runs yet)_
+### Barren-plateau decay rates
+
+Fitted $b$ in $\mathrm{Var}[\partial_\theta \langle O\rangle] \sim 2^{-bn}$ over $n = 2\ldots7$. Larger $b$ means faster gradient concentration.
+
+| observable | entangler | depth | $b$ |
+|---|---|---|---|
+| z0 | none | 4 | 0.33 |
+| z0 | all2all | 4 | 0.88 |
+| z0 | ring | 1 | 1.00 |
+| global_z | ring | 1 | 1.01 |
+| z0 | ring | 4 | 1.08 |
+| zz | ring | 4 | 1.08 |
+| z0 | ring | 8 | 1.09 |
+| global_z | ring | 4 | 1.10 |
+| global_z | ring | 8 | 1.10 |
+| z0 | ring | 2 | 1.17 |
+| global_z | none | 4 | 1.71 |
 <!-- END:table_barren -->
 
 ![Barren plateaus](../figures/fig05_barren_plateaus.png)
