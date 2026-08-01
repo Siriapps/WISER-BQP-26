@@ -374,9 +374,23 @@ Prediction: error collapses when $k > \Omega_{\max}$, and only then.
 |---|---|---|---|---|
 <!-- END:table_frequency_matching -->
 
-![Frequency matching](../figures/fig02_frequency_matching.png)
+![Strict frequency-matching test](../figures/fig02b_frequency_matching_strict.png)
+
+The two 4-qubit curves lying on top of each other *is* the result: the circuit with the
+target inside its support and the circuit with it outside fail identically.
+
+![Frequency matching with an MLP head](../figures/fig02_frequency_matching.png)
 
 ![Learned spectra](../figures/fig03_spectra.png)
+
+### 5.1 What the classical head recovers
+
+Repeating the experiment with the `q_first` MLP head (Section 2.3.1) shows the head does
+partially escape the support restriction, as the harmonic-generation argument predicts —
+but it does not rescue accuracy to classical levels. The comparison is reported above; the
+practical reading is that a nonlinear head trades the exact expressivity guarantee for a
+modest accuracy gain, which is a poor bargain if the guarantee was the reason for choosing a
+quantum layer in the first place.
 
 ---
 

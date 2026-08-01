@@ -362,42 +362,62 @@ function stat(s, value, label, x, y, w, color) {
 }
 
 // ===========================================================================
-// 8 — The decisive experiment (design + prediction)
+// 8 — The decisive experiment: one prediction confirmed, one refuted
 // ===========================================================================
 {
   const s = darkSlide();
   kicker(s, "The falsifiable test", AQUA);
-  title(s, "We predict where each circuit must fail", { color: LIGHT });
+  title(s, "We predicted two things. One was wrong.", { color: LIGHT });
 
-  s.addText("Heat equation with a SINGLE spatial mode k that we choose, against circuits whose support Ω is known before training.", {
-    x: M, y: 1.5, w: W - 2 * M, h: 0.5, fontFace: B, fontSize: 14.5, color: PALE, margin: 0,
-  });
-
-  const rows = [
-    ["4 qubits, L = 2", "Ω_max = 4", "fails at k = 5", AQUA],
-    ["4 qubits, L = 4", "Ω_max = 8", "fails at k = 9", BLUE],
-    ["6 qubits, L = 4, exp", "Ω_max = 28", "covers all tested k", AMBER],
-    ["classical PINN", "unbounded", "no frequency limit", PALE],
-  ];
-  let y = 2.25;
-  rows.forEach(([cfg, om, pred, col]) => {
-    s.addShape(pres.ShapeType.roundRect, {
-      x: M, y, w: W - 2 * M, h: 0.78, rectRadius: 0.08, fill: { color: DARK2 },
-    });
-    s.addText(cfg, { x: M + 0.35, y, w: 3.6, h: 0.78, fontFace: B, fontSize: 14, bold: true, color: LIGHT, valign: "middle", margin: 0 });
-    s.addText(om, { x: M + 4.1, y, w: 2.6, h: 0.78, fontFace: "Cambria", fontSize: 15, bold: true, color: col, valign: "middle", margin: 0 });
-    s.addText(pred, { x: M + 6.9, y, w: 4.6, h: 0.78, fontFace: B, fontSize: 13.5, color: PALE, valign: "middle", margin: 0 });
-    y += 0.9;
+  s.addText("Heat equation, a SINGLE spatial mode k we choose, with a linear read-out so the model is exactly band-limited to \u03a9.", {
+    x: M, y: 1.55, w: W - 2 * M, h: 0.45, fontFace: B, fontSize: 13.5, color: PALE, margin: 0,
   });
 
-  s.addShape(pres.ShapeType.roundRect, {
-    x: M, y: 6.0, w: W - 2 * M, h: 0.85, rectRadius: 0.1, fill: { color: AQUA },
+  // Confirmed
+  s.addShape(pres.ShapeType.roundRect, { x: M, y: 2.1, w: 5.85, h: 3.5, rectRadius: 0.1, fill: { color: DARK2 } });
+  s.addText("P2 CONFIRMED — excess support harms", {
+    x: M + 0.3, y: 2.28, w: 5.3, h: 0.4, fontFace: B, fontSize: 14.5, bold: true, color: AQUA, margin: 0,
   });
-  s.addText("The prediction is made before the run and names the exact failure point — so the experiment could refute the theory.", {
-    x: M + 0.3, y: 6.0, w: W - 2 * M - 0.6, h: 0.85, fontFace: B, fontSize: 14,
-    bold: true, color: DARK, valign: "middle", margin: 0,
+  s.addText("Same target (k = 2). Widen \u03a9 only:", {
+    x: M + 0.3, y: 2.72, w: 5.3, h: 0.35, fontFace: B, fontSize: 12.5, color: PALE, margin: 0,
   });
-  s.addNotes("Accuracy should collapse when k exceeds Omega_max and not before. The classical PINN calibrates how intrinsically hard each k is.");
+  const rows2 = [["\u03a9max = 4  (29 par)", "0.13"], ["\u03a9max = 8  (45 par)", "0.12"], ["\u03a9max = 28 (67 par)", "0.93"]];
+  let yy = 3.15;
+  rows2.forEach(([a, b], i) => {
+    s.addText(a, { x: M + 0.35, y: yy, w: 3.5, h: 0.42, fontFace: B, fontSize: 13, color: LIGHT, valign: "middle", margin: 0 });
+    s.addText(b, { x: M + 3.9, y: yy, w: 1.6, h: 0.42, fontFace: "Cambria", fontSize: 16, bold: true,
+                   color: i === 2 ? ORANGE : PALE, align: "right", valign: "middle", margin: 0 });
+    yy += 0.5;
+  });
+  s.addText("The widest support is also the LARGEST model — and 8\u00d7 worse on an easier target. Not capacity: the \u03c9^2p residual penalty.", {
+    x: M + 0.3, y: 4.7, w: 5.3, h: 0.8, fontFace: B, fontSize: 11.5, italic: true, color: PALE, margin: 0,
+  });
+
+  // Refuted
+  s.addShape(pres.ShapeType.roundRect, { x: M + 6.15, y: 2.1, w: 5.85, h: 3.5, rectRadius: 0.1, fill: { color: DARK2 } });
+  s.addText("P1 REFUTED — no cliff at \u03a9max", {
+    x: M + 6.45, y: 2.28, w: 5.3, h: 0.4, fontFace: B, fontSize: 14.5, bold: true, color: ORANGE, margin: 0,
+  });
+  s.addText("At k = 5, both circuits fail completely:", {
+    x: M + 6.45, y: 2.72, w: 5.3, h: 0.35, fontFace: B, fontSize: 12.5, color: PALE, margin: 0,
+  });
+  const rows1 = [["\u03a9max = 4   (k OUTSIDE)", "1.01"], ["\u03a9max = 8   (k INSIDE)", "1.07"]];
+  yy = 3.15;
+  rows1.forEach(([a, b]) => {
+    s.addText(a, { x: M + 6.5, y: yy, w: 3.5, h: 0.42, fontFace: B, fontSize: 13, color: LIGHT, valign: "middle", margin: 0 });
+    s.addText(b, { x: M + 10.05, y: yy, w: 1.6, h: 0.42, fontFace: "Cambria", fontSize: 16, bold: true, color: ORANGE, align: "right", valign: "middle", margin: 0 });
+    yy += 0.5;
+  });
+  s.addText("rel. L\u00b2 \u2248 1 means no better than predicting zero. The circuit CAN represent sin(5s) — it cannot be optimised onto it.", {
+    x: M + 6.45, y: 4.2, w: 5.3, h: 0.8, fontFace: B, fontSize: 11.5, italic: true, color: PALE, margin: 0,
+  });
+
+  s.addShape(pres.ShapeType.roundRect, { x: M, y: 5.85, w: W - 2 * M, h: 0.85, rectRadius: 0.1, fill: { color: AMBER } });
+  s.addText("Invoking the data re-uploading theorem as an expressivity budget predicts the WRONG failure point.", {
+    x: M + 0.3, y: 5.85, w: W - 2 * M - 0.6, h: 0.85, fontFace: B, fontSize: 14, bold: true,
+    color: DARK, valign: "middle", margin: 0,
+  });
+  s.addNotes("We designed this to be able to refute us, and it did. Membership in Omega is necessary but nowhere near sufficient - the coefficient map is what binds.");
 }
 
 // ===========================================================================
