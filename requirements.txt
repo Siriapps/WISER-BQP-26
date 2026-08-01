@@ -1,0 +1,12 @@
+# Runtime (training + analysis)
+numpy>=2.0
+scipy>=1.11
+matplotlib>=3.8
+torch>=2.2
+pyyaml>=6.0
+
+# Test-only: independent references for the simulator parity gate.
+# The qapinn package itself does not import these at runtime.
+pennylane>=0.35
+qiskit>=1.0
+pytest>=8.0
